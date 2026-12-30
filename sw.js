@@ -1,5 +1,5 @@
 // Raise the number after changing any file in SHELL.
-const SHELL='shell-v1',AUDIO='audio-v1';
+const SHELL='shell-v2',AUDIO='audio-v1';
 const FILES=['./','manifest.webmanifest','gaegu.ttf','hand.ttf','icon-180.png','icon-192.png','icon-512.png'];
 self.addEventListener('install',e=>{self.skipWaiting();e.waitUntil(caches.open(SHELL).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))))});
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(n=>n.startsWith('shell-')&&n!==SHELL).map(n=>caches.delete(n)))).then(()=>clients.claim())));
