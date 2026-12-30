@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><title>Little listening cards</title>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fffaf0">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Listening">
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-180.png">
+<style>
+@font-face{font-family:Gaegu;font-weight:700;src:url(gaegu.ttf);font-display:swap}
+@font-face{font-family:"Patrick Hand";src:url(hand.ttf);font-display:swap}
+:root{color-scheme:light;--ink:#2b2a33;--paper:#fffaf0;--line:#f0e6d3;--blue:#2f6db5;--coral:#d9503f;--olive:#66711f}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;color:var(--ink);font:18px/1.45 "Patrick Hand","Comic Sans MS",sans-serif;overflow-x:clip;background:var(--paper) linear-gradient(var(--line) 1px,transparent 1px) 0 0/26px 26px;background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px)}
+main{max-width:1040px;margin:auto;padding:calc(18px + env(safe-area-inset-top)) max(16px,env(safe-area-inset-right)) calc(40px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left))}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px}
+h1,h2,h3{font-family:Gaegu,"Patrick Hand",sans-serif;line-height:1.05;margin:0}
+h1{font-size:clamp(32px,6vw,48px);color:var(--coral)}h2{font-size:32px;color:var(--blue)}h3{font-size:24px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:14px;min-height:44px;padding:6px 16px;background:#f3e3c4;touch-action:manipulation}
+#grown{white-space:nowrap;flex:none}button:disabled{opacity:.4;cursor:default}
+button:focus-visible,input:focus-visible,select:focus-visible,label:focus-within{outline:3px solid var(--blue);outline-offset:3px}
+.play{display:grid;grid-template-columns:minmax(0,400px) minmax(0,1fr);gap:28px 40px;margin-top:14px;align-items:start}
+.box{position:relative;padding-top:92px}
+#slot{position:absolute;top:0;left:50%;width:170px;height:150px;margin-left:-85px;border-radius:16px 16px 0 0;overflow:hidden;background:#fff;box-shadow:0 0 0 2px #0001;transition:transform .45s cubic-bezier(.3,1.4,.5,1)}
+#slot.out{transform:translateY(105px)}#slot svg{width:100%;height:auto;display:block}
+.toy{position:relative;background:linear-gradient(#8cc3ee,#6aa9de);border-radius:44px;padding:20px 22px 24px;box-shadow:inset 0 -12px 0 #4d8dc4,inset 0 6px 0 #b6dcf8,0 14px 0 -6px #2b2a3318}
+.toy::before{content:"";display:block;height:10px;width:200px;margin:0 auto 16px;border-radius:9px;background:#2c5f92}
+.win{background:#24303f;color:#fff6d8;border-radius:20px;padding:12px 16px;min-height:88px;text-align:center}
+.win b{display:block;font-size:22px;line-height:1.15;font-weight:400}.win span{font-size:16px;color:#cfdcea}
+#bar{height:8px;border-radius:9px;background:#46566b;margin-top:8px;overflow:hidden}#bar i{display:block;height:100%;width:0;background:#ffd35c}
+.keys{display:flex;justify-content:center;align-items:center;gap:16px;margin-top:18px}
+.keys button{width:72px;height:72px;border-radius:50%;padding:0;background:#ffd35c;box-shadow:0 6px 0 #d6a22c}
+.keys #go{width:104px;height:104px;background:#f0705f;box-shadow:0 7px 0 #b9402f}
+.keys button:active{transform:translateY(4px);box-shadow:none}.keys svg{width:50%;fill:#fff}.keys button:not(#go) svg{fill:#5c4208}
+.opts{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:20px}
+.opts button[aria-pressed=true]{background:var(--blue);color:#fff}
+#cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px;margin-top:0}
+.card{display:flex;flex-direction:column;align-items:stretch;justify-content:flex-start;padding:0;background:#fff;border-radius:18px;overflow:hidden;box-shadow:0 0 0 2px #0001,0 6px 0 #2b2a3314;text-align:center;transition:transform .15s}
+.card:nth-child(odd){transform:rotate(-1.2deg)}.card:nth-child(even){transform:rotate(1deg)}
+.card:active{transform:scale(.96)}.card[aria-current=true]{box-shadow:0 0 0 5px #ffd35c}
+.card svg{display:block;width:100%;height:auto}.card b{display:block;font:700 23px/1.05 Gaegu,"Patrick Hand",sans-serif;padding:10px 8px 2px;overflow-wrap:anywhere}.card span{display:block;font-size:16px;padding:0 8px 12px;color:#5b5866}
+#list{list-style:none;margin:26px 0 0;padding:0}#list li{border-bottom:2px dashed #e4d5b8}
+#list button{width:100%;text-align:start;background:none;border-radius:8px;display:flex;justify-content:space-between;gap:12px}
+#list [aria-current=true]{background:#ffe9a8}
+#say{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);width:max-content;max-width:calc(100vw - 32px);background:var(--ink);color:#fff;border-radius:16px;padding:10px 18px;z-index:9;display:flex;gap:14px;align-items:center}
+#say button{background:#ffd35c;color:var(--ink)}
+#dark{position:fixed;inset:0;width:100%;height:100%;border-radius:0;background:#000;color:#6d6d78;z-index:20}
+.panel{background:#fff;border-radius:24px;padding:22px 18px;box-shadow:0 0 0 2px #0001;margin-top:18px}.panel p{max-width:62ch;margin:8px 0 14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:10px}
+input,select{min-height:44px;border:2px solid #cdbd9c;border-radius:12px;padding:4px 12px;background:#fff}
+.row input[type=text]{flex:1 1 180px}
+.add{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:6px 16px;border-radius:14px;background:var(--blue);color:#fff;cursor:pointer}.add input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+.edit{border-top:2px dashed #e4d5b8;padding:18px 0}.edit ul{list-style:none;padding:0;margin:10px 0 0}.edit li{display:flex;gap:8px;align-items:center;padding:3px 0}.edit li span{flex:1;overflow-wrap:anywhere}.edit li button{padding:4px 12px}
+.tips{columns:2 280px;column-gap:36px;padding-left:20px;margin:10px 0 0}.tips li{break-inside:avoid;margin-bottom:10px}a{color:var(--blue)}
+@media(max-width:760px){.play{grid-template-columns:minmax(0,1fr)}.box{max-width:400px;width:100%;margin:auto}#cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<header><h1>Little listening cards</h1><button id="grown">Grown-ups</button></header>
+
+<div id="kid"><div class="play">
+<section aria-label="Player"><div class="box"><div id="slot" class="out" aria-hidden="true"></div><div class="toy">
+<div class="win" aria-live="polite"><b id="now">Pick a card</b><span id="sub">and press play</span><div id="bar"><i></i></div></div>
+<div class="keys"><button id="prev" aria-label="Previous"><svg viewBox="0 0 24 24"><path d="M4 4h4v16H4zM21 4v16L9 12z"/></svg></button><button id="go" aria-label="Play"><svg viewBox="0 0 24 24"><path id="goi" d="M6 3l15 9-15 9z"/></svg></button><button id="next" aria-label="Next"><svg viewBox="0 0 24 24"><path d="M16 4h4v16h-4zM3 4l12 8-12 8z"/></svg></button></div></div></div>
+<div class="opts"><button id="rep" aria-pressed="false">Repeat this one</button><button id="zzz" aria-pressed="false">Sleep timer: off</button><button id="hide">Hide screen</button></div></section>
+<section aria-label="Cards"><div id="cards"></div><ol id="list"></ol></section>
+</div></div>
+
+<form id="gate" class="panel" hidden><h2>Grown-ups only</h2><p><label for="ans">What is <span id="sum"></span>?</label></p><div class="row"><input id="ans" type="text" inputmode="numeric" autocomplete="off"><button>Open</button><button type="button" id="back1">Back</button></div></form>
+
+<div id="setup" hidden><div class="panel"><div class="row" style="justify-content:space-between;margin:0"><h2>Your own cards</h2><button id="back2">Done</button></div>
+<p>Add MP3s you downloaded, or a voice memo from your phone. The audio is kept only in this app on this device, so keep the original files too. Deleting the app or clearing browser data removes it.</p>
+<div id="edits"></div><button id="new">Make another card</button></div>
+<div class="panel"><h2>On this device</h2><p id="off" role="status">Checking saved recitations.</p><div class="row"><button id="retry" hidden>Try again</button><button id="inst" hidden>Install app</button></div>
+<p>iPad or iPhone: open this page in Safari, tap Share, then Add to Home Screen. Open the app from its new icon before adding your own audio, because the app and Safari may keep separate storage.</p></div>
+<div class="panel"><h2>Ideas for filling them</h2><ul class="tips">
+<li><b>Your own voice.</b> Record a bedtime dua, a prophet's story read from a book, or "I love you" in your phone's voice recorder. Save it to Files, then add it here.</li>
+<li><b>Qur'an.</b> <a href="https://quranicaudio.com" target="_blank" rel="noopener">QuranicAudio.com</a> and <a href="https://quran.com" target="_blank" rel="noopener">Quran.com</a> let you download a surah by your preferred reciter.</li>
+<li><b>Stories.</b> Look for sites that offer MP3 downloads, and listen all the way through first. Add "vocals only" to your search to avoid music.</li>
+<li><b>Memorising.</b> Pick one surah on "Repeat after me" and turn on "Repeat this one".</li></ul>
+<p>Built-in recitations: Mahmoud Khalil Al-Husary with children, from QuranicAudio.com. Mishari Rashid Alafasy, from QuranicAudio.com and EveryAyah.com.</p></div></div>
+</main>
+<div id="say" role="status" hidden><span></span><button hidden>Undo</button></div>
+<button id="dark" hidden>Tap twice to show the screen</button>
+<audio id="au" preload="none"></audio>
+<script>{
+const $=i=>document.getElementById(i),au=$('au'),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const N={1:'Al-Fatihah',67:'Al-Mulk',93:'Ad-Duha',94:'Ash-Sharh',95:'At-Tin',96:"Al-'Alaq",97:'Al-Qadr',98:'Al-Bayyinah',99:'Az-Zalzalah',100:"Al-'Adiyat",101:"Al-Qari'ah",102:'At-Takathur',103:"Al-'Asr",104:'Al-Humazah',105:'Al-Fil',106:'Quraysh',107:"Al-Ma'un",108:'Al-Kawthar',109:'Al-Kafirun',110:'An-Nasr',111:'Al-Masad',112:'Al-Ikhlas',113:'Al-Falaq',114:'An-Nas'};
+const T=(p,ns)=>ns.map(n=>({name:N[n],src:`audio/${p}${String(n).padStart(3,'0')}.mp3`}));
+const down=(a,b)=>Array.from({length:a-b+1},(_,i)=>a-i);
+// Pictures: 160x130 scenes
+const star=(x,y,r,f='#ffd35c')=>`<path fill="${f}" d="M${x} ${y-r}l${r*.3} ${r*.7} ${r*.7} ${r*.3}-${r*.7} ${r*.3}-${r*.3} ${r*.7}-${r*.3}-${r*.7}-${r*.7}-${r*.3} ${r*.7}-${r*.3}z"/>`;
+const book='<path fill="#66711f" d="M28 58q28-14 52 2 24-16 52-2v36q-28-10-52 5-24-15-52-5z"/><path fill="#fffdf5" d="M34 54q24-10 46 5v34q-22-13-46-6z"/><path fill="#f6ecd2" d="M126 54q-24-10-46 5v34q22-13 46-6z"/><path fill="none" stroke="#c7b98f" stroke-width="2.5" stroke-linecap="round" d="M42 63q16-4 30 3M42 72q16-4 30 3M42 81q16-4 30 3M118 63q-16-4-30 3M118 72q-16-4-30 3M118 81q-16-4-30 3"/>';
+const ART={
+quran:['Open Qur\'an','#fbd9c0',book+'<path fill="none" stroke="#a9683a" stroke-width="9" stroke-linecap="round" d="M52 100l56 24M108 100l-56 24"/>'+star(80,26,13)+star(38,32,7,'#fff')+star(122,32,7,'#fff')],
+repeat:['Repeat','#cfe3f8','<path fill="#fff" d="M18 26h72q10 0 10 10v28q0 10-10 10H48L30 90V74H18Q8 74 8 64V36q0-10 10-10z"/><path fill="#f0705f" d="M74 56h66q10 0 10 10v26q0 10-10 10h-6v16l-18-16H74q-10 0-10-10V66q0-10 10-10z"/><g stroke-width="5" stroke-linecap="round"><path stroke="#2f6db5" d="M24 46v8M36 38v24M48 44v12"/><path stroke="#fff" d="M82 75v8M94 67v24M106 73v12M118 69v20M130 76v6"/></g>'],
+moon:['Moon','#33406f','<path fill="#ffe39a" d="M92 20a44 44 0 1 0 30 68A38 38 0 0 1 92 20z"/>'+star(120,36,12)+star(138,66,7)+star(28,30,8)+star(22,78,6)+'<path fill="#5a69a3" d="M0 130v-14q22-16 44-4 16-16 40-2 26-14 44 2 18-8 32 2v16z"/>'],
+palm:['Palm tree','#fbe3a4','<circle cx="42" cy="38" r="17" fill="#f59b56"/><path fill="#efc078" d="M0 130V96q44-22 84-6 40-16 76 4v36z"/><path fill="#dda457" d="M0 130v-14q60-22 160 2v12z"/><path fill="none" stroke="#a9683a" stroke-width="9" stroke-linecap="round" d="M106 108q8-34-2-60"/><g fill="#6f9a45"><path d="M104 50Q82 28 62 48q22-2 42 2zM104 50q-4-30-32-30 20 10 32 30zM104 50q22-24 42-2-20-4-42 2zM104 50q4-30 32-28-20 8-32 28zM104 50q-22 4-26 24 12-16 26-24zM104 50q22 4 24 24-10-16-24-24z"/></g>'],
+heart:['Heart','#fbc9c9','<path fill="#d9503f" d="M80 112Q22 74 32 42q12-28 48-4 36-24 48 4 10 32-48 70z"/><path fill="none" stroke="#fff" stroke-width="6" stroke-linecap="round" d="M56 58v10M68 50v26M80 56v14M92 48v30M104 58v10"/>'],
+mosque:['Mosque','#cfe9e4','<path fill="#fffdf5" d="M40 76h80v54H40z"/><path fill="#4a93c9" d="M44 76q0-34 36-46 36 12 36 46z"/><path stroke="#d6a22c" stroke-width="4" d="M80 30V18"/><path fill="#f3e3c4" d="M16 46h16v84H16zM128 46h16v84h-16z"/><path fill="#4a93c9" d="M14 46l10-20 10 20zM126 46l10-20 10 20z"/><path fill="#a9683a" d="M68 130v-24q0-12 12-18 12 6 12 18v24z"/>'],
+lantern:['Lantern','#e3d5f3','<path stroke="#8a5a2b" stroke-width="4" fill="none" d="M80 6v16"/><path fill="#d6a22c" d="M60 40q4-18 20-20 16 2 20 20zM56 98h48l6 14H50z"/><path fill="#ffe39a" d="M56 40h48l8 30-8 28H56l-8-30z"/><path fill="none" stroke="#d6a22c" stroke-width="5" d="M56 40h48l8 30-8 28H56l-8-28zM80 40v58M48 70h64"/>'+star(26,40,9,'#fff')+star(134,86,9,'#fff')]};
+const pic=a=>{const x=ART[a]||ART.heart;return `<svg viewBox="0 0 160 130" aria-hidden="true"><path fill="${x[1]}" d="M0 0h160v130H0z"/>${x[2]}</svg>`};
+const BUILT=[{id:'repeat',name:'Repeat after me',art:'repeat',tracks:T('h',[1,...down(114,105)])},{id:'short',name:'Short surahs',art:'quran',tracks:T('a',[1,...down(114,93)])},{id:'bed',name:'Bedtime',art:'moon',tracks:[{name:'Ayat al-Kursi',src:'audio/a002255.mp3'},...T('a',[112,113,114,67])]}];
+let own=[{id:'own-prophets',name:'Prophet stories',art:'palm',tracks:[]},{id:'own-family',name:'Mama and Baba',art:'heart',tracks:[]}];
+// Storage: one IndexedDB record holding the parent's cards and audio files
+const open=()=>new Promise((ok,no)=>{const r=indexedDB.open('listening-cards',1);r.onupgradeneeded=()=>r.result.createObjectStore('kv');r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
+const kv=async(mode,f)=>{const d=await open();try{return await new Promise((ok,no)=>{const t=d.transaction('kv',mode),r=f(t.objectStore('kv'));t.oncomplete=()=>ok(r.result);t.onerror=t.onabort=()=>no(t.error)})}finally{d.close()}};
+const save=()=>kv('readwrite',s=>s.put(own,'own')).then(()=>true,()=>{say('This browser could not save that. It will be gone when you close the page.');return false});
+const mem={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
+let sayT;const say=(m,undo)=>{const s=$('say'),b=s.lastElementChild;s.firstElementChild.textContent=m;b.hidden=!undo;b.onclick=()=>{s.hidden=true;undo()};s.hidden=false;clearTimeout(sayT);sayT=setTimeout(()=>s.hidden=true,undo?8000:4500)};
+let cur=null,ix=0,url=null,sleep=0,sleepT;
+const all=()=>[...BUILT,...own];
+const draw=()=>{
+ $('cards').innerHTML=all().map(c=>`<button class="card" data-id="${esc(c.id)}" aria-current="${cur?.id===c.id}">${pic(c.art)}<b>${esc(c.name)}</b><span>${c.tracks.length?c.tracks.length+(c.tracks.length>1?' tracks':' track'):'Empty for now'}</span></button>`).join('');
+ $('list').innerHTML=cur?cur.tracks.map((t,i)=>`<li><button data-i="${i}" aria-current="${i===ix}">${esc(t.name)}</button></li>`).join(''):'';
+ $('now').textContent=cur?.tracks[ix]?.name??'Pick a card';$('sub').textContent=cur?.tracks.length?`${cur.name}, ${ix+1} of ${cur.tracks.length}`:'and press play';
+ $('slot').classList.toggle('out',!cur);if(cur)$('slot').innerHTML=pic(cur.art);
+};
+const load=play=>{const t=cur.tracks[ix];if(url)URL.revokeObjectURL(url);url=t.file?URL.createObjectURL(t.file):null;au.src=url||t.src;$('bar').firstElementChild.style.width=0;
+ mem.set('last',JSON.stringify([cur.id,ix]));draw();
+ if('mediaSession'in navigator&&self.MediaMetadata)navigator.mediaSession.metadata=new MediaMetadata({title:t.name,artist:cur.name});
+ if(play)start()};
+const start=()=>au.play().catch(e=>{if(e.name!=='AbortError')say('That did not play. Check the connection, or try another track.')});
+const stop=()=>{au.pause();au.removeAttribute('src');au.load();cur=null;ix=0;draw()};
+const pick=id=>{const c=all().find(x=>x.id===id);if(!c.tracks.length)return say('This card is empty. A grown-up can add audio to it.');cur=c;ix=0;load(true)};
+const step=d=>{if(!cur)return;ix=(ix+d+cur.tracks.length)%cur.tracks.length;load(true)};
+const toggle=()=>{if(!cur)return pick('repeat');au.paused?start():au.pause()};
+$('cards').onclick=e=>{const b=e.target.closest('.card');if(b)pick(b.dataset.id)};
+$('list').onclick=e=>{const b=e.target.closest('button');if(b){ix=+b.dataset.i;load(true)}};
+$('go').onclick=toggle;$('next').onclick=()=>step(1);$('prev').onclick=()=>{if(cur&&au.currentTime>4)au.currentTime=0;else step(-1)};
+const icon=()=>{$('goi').setAttribute('d',au.paused?'M6 3l15 9-15 9z':'M5 3h5v18H5zM14 3h5v18h-5z');$('go').setAttribute('aria-label',au.paused?'Play':'Pause')};
+au.onplay=au.onpause=icon;
+au.ontimeupdate=()=>{if(au.duration)$('bar').firstElementChild.style.width=100*au.currentTime/au.duration+'%'};
+au.onended=()=>{if(!cur)return;if(ix<cur.tracks.length-1){ix++;load(true)}else{ix=0;load(false);icon()}};
+au.onerror=()=>{if(cur&&au.getAttribute('src'))say('That track could not be opened.')};
+$('rep').onclick=()=>{au.loop=!au.loop;$('rep').setAttribute('aria-pressed',au.loop)};
+$('zzz').onclick=()=>{sleep=({0:15,15:30,30:60})[sleep]||0;clearTimeout(sleepT);if(sleep)sleepT=setTimeout(()=>{au.pause();sleep=0;zz()},sleep*60000);zz()};
+const zz=()=>{$('zzz').textContent='Sleep timer: '+(sleep?sleep+' min':'off');$('zzz').setAttribute('aria-pressed',!!sleep)};
+$('hide').onclick=()=>{$('dark').hidden=false;$('dark').focus()};
+let tap=0;$('dark').onclick=()=>{const n=Date.now();if(n-tap<600)$('dark').hidden=true;tap=n};
+if('mediaSession'in navigator)for(const [k,f] of [['play',start],['pause',()=>au.pause()],['nexttrack',()=>step(1)],['previoustrack',()=>step(-1)]])try{navigator.mediaSession.setActionHandler(k,f)}catch{}
+// Grown-ups
+let want;const show=v=>{for(const i of ['kid','gate','setup'])$(i).hidden=i!==v;$('grown').hidden=v!=='kid';scrollTo(0,0)};
+$('grown').onclick=()=>{const a=6+Math.floor(Math.random()*4),b=3+Math.floor(Math.random()*6);want=a*b;$('sum').textContent=`${a} × ${b}`;$('ans').value='';show('gate');$('ans').focus()};
+$('gate').onsubmit=e=>{e.preventDefault();if(+$('ans').value===want){edit();show('setup')}else say('Not quite. Try again.')};
+$('back1').onclick=()=>show('kid');$('back2').onclick=()=>{draw();show('kid')};
+const edit=()=>{$('edits').innerHTML=own.map((c,i)=>`<div class="edit" data-c="${i}"><div class="row"><input type="text" id="name-${esc(c.id)}" aria-label="Card name" maxlength="40" value="${esc(c.name)}"><select id="art-${esc(c.id)}" aria-label="Picture">${Object.entries(ART).map(([k,v])=>`<option value="${k}"${k===c.art?' selected':''}>${esc(v[0])}</option>`).join('')}</select><label class="add">Add audio<input type="file" id="file-${esc(c.id)}" accept="audio/*,.mp3,.m4a,.wav" multiple></label><button data-a="card">Remove card</button></div><ul>${c.tracks.map((t,j)=>`<li data-t="${j}"><span>${esc(t.name)}</span><button data-a="up" aria-label="Move ${esc(t.name)} up"${j?'':' disabled'}>Up</button><button data-a="del" aria-label="Remove ${esc(t.name)}">Remove</button></li>`).join('')||'<li><span>No audio yet.</span></li>'}</ul></div>`).join('')};
+const keep=async()=>{edit();return save()};
+$('edits').onchange=async e=>{const c=own[e.target.closest('.edit').dataset.c],t=e.target;
+ if(t.type==='file'){const f=[...t.files];if(!f.length)return;if(cur===c)stop();c.tracks.push(...f.map(x=>({name:x.name.replace(/\.[^.]+$/,''),file:x})));try{navigator.storage?.persist?.()}catch{}if(await keep())say(f.length>1?`${f.length} tracks added`:'Track added')}
+ else{if(t.tagName==='SELECT')c.art=t.value;else c.name=t.value.trim()||'My card';save();if(cur===c)draw()}};
+$('edits').onclick=e=>{const b=e.target.closest('button');if(!b)return;const i=+b.closest('.edit').dataset.c,c=own[i],j=+b.closest('li')?.dataset.t;if(cur===c)stop();
+ if(b.dataset.a==='card'){own.splice(i,1);say('Card removed',()=>{own.splice(i,0,c);keep()})}
+ if(b.dataset.a==='del'){const [t]=c.tracks.splice(j,1);say('Track removed',()=>{c.tracks.splice(j,0,t);keep()})}
+ if(b.dataset.a==='up')c.tracks.splice(j-1,0,...c.tracks.splice(j,1));
+ keep()};
+$('new').onclick=()=>{own.push({id:'own-'+Date.now(),name:'My card',art:'lantern',tracks:[]});keep()};
+draw();
+kv('readonly',s=>s.get('own')).catch(()=>null).then(v=>{if(v)own=v;try{const [id,i]=JSON.parse(mem.get('last')),c=all().find(x=>x.id===id);if(!cur&&c?.tracks[i]){cur=c;ix=i;load(false);return}}catch{}draw()});
+// Offline: the service worker keeps the page, and this saves every recitation
+const files=[...new Set(BUILT.flatMap(c=>c.tracks.map(t=>t.src)))];
+const offline=async()=>{const o=$('off');$('retry').hidden=true;
+ if(!('serviceWorker'in navigator&&'caches'in self)){o.textContent='This browser cannot save the recitations, so the app needs internet.';return}
+ try{await navigator.serviceWorker.register('sw.js');const c=await caches.open('audio-v1');let n=0;
+  for(const f of files){if(!await c.match(f)){const r=await fetch(f,{cache:'no-cache'});if(r.status!==200)throw 0;await c.put(f,r)}o.textContent=`Saving recitations for offline use: ${++n} of ${files.length}`}
+  await navigator.serviceWorker.ready;o.textContent='Ready to use without internet. All recitations are saved here.'}
+ catch{o.textContent='Some recitations are not saved yet. Connect to the internet and try again.';$('retry').hidden=false}};
+$('retry').onclick=offline;offline();
+let ask;addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e;$('inst').hidden=false});
+$('inst').onclick=()=>{ask?.prompt();ask=null;$('inst').hidden=true};
+
+}</script></body></html>
